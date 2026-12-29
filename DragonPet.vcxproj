@@ -1,0 +1,38 @@
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64"><Configuration>Debug</Configuration><Platform>x64</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{7B352395-5E5E-461F-AC6D-318C5FA727AB}</ProjectGuid>
+    <TargetName>DragonPet</TargetName><Keyword>Win32Proj</Keyword>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseDebugLibraries Condition="'$(Configuration)'=='Debug'">true</UseDebugLibraries>
+    <UseDebugLibraries Condition="'$(Configuration)'=='Release'">false</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreaded</RuntimeLibrary><LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <WarningLevel>Level4</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <Optimization Condition="'$(Configuration)'=='Debug'">Disabled</Optimization>
+    </ClCompile>
+    <Link><SubSystem>Windows</SubSystem><GenerateDebugInformation>true</GenerateDebugInformation></Link>
+  </ItemDefinitionGroup>
+  <ItemGroup><ClCompile Include="Probe.cpp" /><ClInclude Include="PetMachine.h" /><ClInclude Include="Signal.h" /><ClInclude Include="Monitor.h" /><ClInclude Include="Diagnostic.h" /><ClCompile Include="Bridge.cpp" /><None Include="Tests.cpp" /><None Include="FollowTests.cpp" /><None Include="README.md" /></ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Overlay.cpp" /><ClCompile Include="Settings.cpp" /><ClInclude Include="Settings.h" /><ClInclude Include="Follow.h" /><ClInclude Include="FrameLoop.inl" /><ClInclude Include="Panel.inl" /><ClInclude Include="Tray.inl" />
+    <ClInclude Include="Overlay.h" /><ClInclude Include="Motion.h" /><ClInclude Include="Blink.h" /><ClInclude Include="Mix.h" /><ClInclude Include="Atlas.h" /><None Include="atlas.bin" /><None Include="Preview.cpp" /><None Include="MixTests.cpp" /><None Include="Pack.cjs" />
+    <ClInclude Include="Layout.h" />
+    <ResourceCompile Include="PetArt.rc" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>
