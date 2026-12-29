@@ -1,0 +1,32 @@
+# Local IDE and build outputs
+.vs/
+.vscode/
+**/[Dd]ebug/
+**/[Rr]elease/
+x64/
+x86/
+build/
+out/
+*.user
+*.suo
+*.VC.db
+*.obj
+*.o
+*.res
+*.pdb
+*.ilk
+*.exe
+*.dll
+*.log
+*.zip
+node_modules/
+Thumbs.db
+.DS_Store
+
+# Local environment and personal hooks
+.env
+.env.*
+*.pfx
+*.pem
+*.key
+hooks.json
