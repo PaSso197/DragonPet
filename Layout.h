@@ -2,7 +2,7 @@
 #include <algorithm>
 namespace layout {
 struct Box { int l,t,r,b; };
-inline constexpr int defaultZoom=200;
+inline constexpr int defaultZoom=150;
 inline constexpr int maxZoom=300;
 inline int zoom(int percent) {return std::clamp(percent,50,maxZoom);}
 inline int px(int units,int dpi) {return (units*dpi+48)/96;}

@@ -283,7 +283,7 @@ static bool initialize(){
 bool open(){
     if(initialize()){logPet(L"Overlay ready (embedded BGRA available)");return true;}
     std::wstring msg=L"桌宠窗口启动失败\n\n"+failure+L"\n\n请保留这条错误信息。";
-    MessageBoxW(nullptr,msg.c_str(),L"DragonPet 1.0 Beta 2",MB_OK|MB_ICONERROR);
+    MessageBoxW(nullptr,msg.c_str(),L"DragonPet 1.0 Beta 3",MB_OK|MB_ICONERROR);
     return false;
 }
 void editMode(){if(!edit)toggle();}

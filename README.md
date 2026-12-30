@@ -1,6 +1,6 @@
-# DragonPet 1.0 Beta 2 · Windows 11 x64
+# DragonPet 1.0 Beta 3 · Windows 11 x64
 
-默认大小与复位大小均为初版的 200%，在 Windows 显示缩放 100% 下为 384 × 336 像素。Ctrl+Shift+F6 进入编辑，滚轮或加减按钮每次调整 10 个百分点，范围为初版的 50% 至 300%。Ctrl+Shift+F5 恢复默认大小并回到主屏任务栏上方。
+默认大小与复位大小均为初版的 150%，在 Windows 显示缩放 100% 下为 288 × 252 像素。Ctrl+Shift+F6 进入编辑，滚轮或加减按钮每次调整 10 个百分点，范围为初版的 50% 至 300%。Ctrl+Shift+F5 恢复默认大小并回到主屏任务栏上方。
 ## 使用
 1. Ctrl+Shift+F9 退出旧版，把 DragonPet.exe 放在固定的本地目录，再双击。无需管理员权限或额外贴图。程序未签名。若不熟悉来源，可先审阅源码，在 Visual Studio 自行生成。
 2. Ctrl+Shift+F6 或双击通知区域的龙娘图标进入编辑，拖动、滚轮缩放，点击“完成”恢复鼠标穿透。头顶空间不足时面板会放在下方。重复打开 EXE 会尝试显示设置。全屏时暂停绘制并隐藏两扇窗口。
@@ -19,7 +19,7 @@
 先关闭联动并开演示，观察键盘方向与 0.7.0 的手臂表现。分别选择两档并静置 10 秒记录 FPS 和资源占用。退出再启动检查帧率。打开联动，分别测试隐藏、关闭至托盘、完全退出、再次启动、两个客户端先后退出。关闭联动并退出，确认没有残留监听。建议在 Release x64 下测试。
 
 ## 构建与学习
-Visual Studio 2022，v143，Windows SDK 和 C++ 桌面开发。打开 DragonPet.vcxproj 选择 Release x64，Ctrl+F5。资源已内嵌，无需 Node。若重制贴图，可在安装 sharp 的 Node 环境中运行 node Pack.cjs，之后重新生成。手臂、袖口和 Mix.h 还原到 0.7.0，24_Keyboard.png 保留 0.7.1 的方向。后发未调整。
+Visual Studio 2022，v143，Windows SDK 和 C++ 桌面开发。打开 DragonPet.vcxproj 选择 Release x64，Ctrl+F5。资源已内嵌，无需 Node。若重制贴图，可在安装 sharp 的 Node 环境中运行 node Pack.cjs，之后重新生成。手臂和袖口 还原到 0.7.0，24_Keyboard.png 保留 0.7.1 的方向。绘制时裁掉后发顶部，原图保持不变。
 - Panel.inl 负责控件和定位。FrameLoop.inl 用单次等待计时器和单调时钟计算下一帧，错过时跳过过期帧。Mix.h 接收时间而非帧号，切到 60 FPS 不会让敲键速度翻倍。
 - Follow.h 保存客户端是否曾启动、连续缺席次数。Settings.cpp 管理当前用户设置、进程监听及启动。Tray.inl 提供托盘操作。Probe.cpp 是窗口消息与采样入口。
 - Tests.cpp、MixTests.cpp、FollowTests.cpp 分别用 C++17 构建为独立测试，不参与主程序链接。MixTests 在本目录读取 atlas.bin。

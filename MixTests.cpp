@@ -14,7 +14,7 @@ int main(){
     Mixer m;
     m.step(Think,.2);double before=m.w[Think];
     m.step(Work,0);assert(before==m.w[Think]);m.step(Work,.5);assert(m.w[Work]==1);
-    for(int size:{96,192,384,480,576}){
+    for(int size:{96,192,288,384,480,576}){
         std::vector<PixelByte> frame(size*size*7/8*4);
         Canvas c{frame.data(),tex.data(),size,size*7/8};
         for(int i=0;i<150;i++){
@@ -24,5 +24,5 @@ int main(){
             for(size_t j=0;j<frame.size();j+=4)for(int k=0;k<3;k++)assert(frame[j+k]<=frame[j+3]);
         }
     }
-    std::cout<<"39 sprites, interrupted blends and 750 frames OK\n";
+    std::cout<<"39 sprites, interrupted blends and 900 frames OK\n";
 }

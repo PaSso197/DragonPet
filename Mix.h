@@ -45,7 +45,11 @@ struct Canvas {
         double du=m.d*z.pw/(z.w*det),dv=-m.b*z.ph/(z.h*det);
         int l=std::max(0,int(cx-rx)),r=std::min(width,int(cx+rx+1));
         if(l>=r)return;
-        for(int y=std::max(0,int(cy-ry));y<std::min(height,int(cy+ry+1));y++){
+        int firstRow=std::max(0,int(cy-ry));
+        // Rear hair only translates and scales. Clip its crown behind the bangs
+        // in model coordinates, keeping the original sampling grid below it.
+        if(id==2) firstRow=std::max(firstRow,int(m.y+m.d*350));
+        for(int y=firstRow;y<std::min(height,int(cy+ry+1));y++){
             double u=(l+.5-cx)*du-(y+.5-cy)*m.c*z.pw/(z.w*det)+.5*(z.pw-1);
             double v=(l+.5-cx)*dv+(y+.5-cy)*m.a*z.ph/(z.h*det)+.5*(z.ph-1);
             PixelByte* out=dst+4*(y*width+l);

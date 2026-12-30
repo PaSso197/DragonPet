@@ -118,18 +118,18 @@ int main() {
     CHECK(step(51000,V::None,P::Unknown)==A::Sleeping);
     layout::Box work{0,0,1920,1032};
     auto def=layout::place(work,96,layout::defaultZoom,0,0,true);
-    CHECK(def.b==1032 && def.r==1908 && def.r-def.l==384 && def.b-def.t==336);
+    CHECK(def.b==1032 && def.r==1908 && def.r-def.l==288 && def.b-def.t==252);
     auto hd=layout::place(work,144,layout::defaultZoom,0,0,true);
-    CHECK(hd.b==1032 && hd.r==1902 && hd.r-hd.l==576 && hd.b-hd.t==504);
+    CHECK(hd.b==1032 && hd.r==1902 && hd.r-hd.l==432 && hd.b-hd.t==378);
     auto left=layout::place({-1600,-240,0,800},120,100,-2000,850,false);
     CHECK(left.l==-1600 && left.b==800);
     CHECK(layout::zoom(10)==50 && layout::zoom(330)==300);
-    CHECK(layout::zoom(layout::defaultZoom+10)==210);
+    CHECK(layout::zoom(layout::defaultZoom+10)==160);
     for(int dpi:{96,120,144,192}){
         auto old=layout::place(work,dpi,100,0,0,true);
         auto now=layout::place(work,dpi,layout::defaultZoom,0,0,true);
         CHECK(now.r==old.r && now.b==old.b);
-        CHECK(now.r-now.l==2*(old.r-old.l) && now.b-now.t==2*(old.b-old.t));
+        CHECK(2*(now.r-now.l)==3*(old.r-old.l) && 2*(now.b-now.t)==3*(old.b-old.t));
     }
     CHECK(layout::covers({0,0,1920,1080},{0,0,1920,1080},false));
     CHECK(!layout::covers(work,{0,0,1920,1080},false));
