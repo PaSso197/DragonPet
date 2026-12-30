@@ -51,7 +51,7 @@ static bool checked(Gdiplus::Status status,const wchar_t* step){
 }
 static Pose pose=Pose::Waiting;
 static bool edit=false,drag=false,home=true,dirty=true;
-static int percent=100,wheel=0;
+static int percent=layout::defaultZoom,wheel=0;
 static double dx=0,dy=0;
 static Box box{};
 static HMONITOR screen=nullptr;
@@ -196,7 +196,7 @@ static void place(HMONITOR m,int x,int y){
     if(!dirty) SetWindowPos(petWnd,nullptr,box.l,box.t,0,0,SWP_NOZORDER|SWP_NOSIZE|SWP_NOACTIVATE);
     check();locatePanel();
 }
-void reset(){stopDrag();home=true;percent=100;place(primary(),0,0);}
+void reset(){stopDrag();home=true;percent=layout::defaultZoom;place(primary(),0,0);}
 static void scale(int steps){
     stopDrag();
     percent=layout::zoom(percent+steps*10);
@@ -283,7 +283,7 @@ static bool initialize(){
 bool open(){
     if(initialize()){logPet(L"Overlay ready (embedded BGRA available)");return true;}
     std::wstring msg=L"桌宠窗口启动失败\n\n"+failure+L"\n\n请保留这条错误信息。";
-    MessageBoxW(nullptr,msg.c_str(),L"DragonPet 1.0 Beta 1",MB_OK|MB_ICONERROR);
+    MessageBoxW(nullptr,msg.c_str(),L"DragonPet 1.0 Beta 2",MB_OK|MB_ICONERROR);
     return false;
 }
 void editMode(){if(!edit)toggle();}

@@ -2,6 +2,7 @@
 #include "Atlas.h"
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <cstring>
 namespace dragon {
 enum Action{Idle,Ready,Think,Work,Done,Sleep,Count};
@@ -50,7 +51,38 @@ struct Canvas {
             PixelByte* out=dst+4*(y*width+l);
             for(int x=l;x<r;x++,out+=4,u+=du,v+=dv){
                 if(u<=-1||v<=-1||u>=z.pw||v>=z.ph)continue;
-                int i=int(floor(u)),j=int(floor(v)),fx=int((u-i)*256),fy=int((v-j)*256);
+                int i=u<0?-1:int(u),j=v<0?-1:int(v),fx=int((u-i)*256),fy=int((v-j)*256);
+                // Common case: four in-bounds samples, no whole-layer fade.
+                // Interpolate two channels in parallel in separate 32-bit lanes.
+                if(alpha==1 && i>=0 && j>=0 && i+1<z.pw && j+1<z.ph){
+                    auto top=src+4*(j*z.pw+i),bottom=top+4*z.pw;
+                    if(!(top[3]|top[7]|bottom[3]|bottom[7]))continue;
+                    const int aa=(256-fx)*(256-fy),ab=fx*(256-fy);
+                    const int ba=(256-fx)*fy,bb=fx*fy;
+                    auto pair=[](const PixelByte* q){
+                        return (std::uint64_t(q[2])<<32)|q[0];
+                    };
+                    auto sample=[&](int n){
+                        return (pair(top+n)*aa+pair(top+4+n)*ab+
+                                pair(bottom+n)*ba+pair(bottom+4+n)*bb+
+                                0x800000008000ULL)>>16;
+                    };
+                    auto ga=sample(1);
+                    int a=int(ga>>32);
+                    if(!a)continue;
+                    auto br=sample(0);
+                    if(a==255){
+                        out[0]=PixelByte(br);out[1]=PixelByte(ga);
+                        out[2]=PixelByte(br>>32);out[3]=255;
+                    }else{
+                        int inv=255-a;
+                        out[0]=PixelByte(PixelByte(br)+(out[0]*inv+127)/255);
+                        out[1]=PixelByte(PixelByte(ga)+(out[1]*inv+127)/255);
+                        out[2]=PixelByte((br>>32)+(out[2]*inv+127)/255);
+                        out[3]=PixelByte(a+(out[3]*inv+127)/255);
+                    }
+                    continue;
+                }
                 int p[4]={};
                 for(int yy=0;yy<2;yy++)for(int xx=0;xx<2;xx++){
                     if(i+xx<0||j+yy<0||i+xx>=z.pw||j+yy>=z.ph)continue;
