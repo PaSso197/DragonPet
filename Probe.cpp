@@ -369,7 +369,7 @@ LRESULT CALLBACK receiver(HWND w,UINT m,WPARAM a,LPARAM b) {
 }
 static int startupError(const wchar_t* step,int result,DWORD code=GetLastError()){
     auto msg=std::wstring(L"启动失败 · ")+step+L"\nWindows 错误码 "+std::to_wstring(code);
-    MessageBoxW(nullptr,msg.c_str(),L"DragonPet 1.0 RC1",MB_ICONERROR);
+    MessageBoxW(nullptr,msg.c_str(),L"DragonPet 1.0.0",MB_ICONERROR);
     return result;
 }
 int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR args,int) {

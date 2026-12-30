@@ -1,6 +1,6 @@
-# DragonPet 1.0.0 RC1
+# DragonPet 1.0.0
 
-Windows 11 x64 桌面上的白龙娘，用表情和动作显示 ChatGPT 与 Codex 桌面客户端的工作状态。个人项目，与 OpenAI 官方无隶属关系。当前为私有候选版。
+Windows 11 x64 桌面上的白龙娘，用表情和动作显示 ChatGPT 与 Codex 桌面客户端的工作状态。个人项目，与 OpenAI 官方无隶属关系。
 
 [English](README_EN.md) · [隐私](PRIVACY.md) · [测试](TESTING.md) · [变更记录](CHANGELOG.md) · [贡献指南](CONTRIBUTING.md)
 
@@ -9,6 +9,8 @@ Windows 11 x64 桌面上的白龙娘，用表情和动作显示 ChatGPT 与 Code
 [提交设备问题或功能建议](https://github.com/PaSso197/DragonPet-Feedback/issues/new/choose) · [查看已有反馈](https://github.com/PaSso197/DragonPet-Feedback/issues)
 
 按 Ctrl+Shift+F6，选择“关于”，确认后会在默认浏览器打开公开反馈页。请注明版本、显示器数量、缩放比例和复现步骤。提交前请隐去聊天内容、账号和本地路径。
+
+**[下载 Windows 便携包](https://github.com/PaSso197/DragonPet/releases/tag/v1.0.0)** · 请选择 DragonPet-1.0.0-Win64.zip，源码压缩包不含可执行程序。
 
 ## 第一次使用
 

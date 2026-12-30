@@ -1,12 +1,14 @@
-# DragonPet 1.0.0 RC1
+# DragonPet 1.0.0
 
-A native Windows 11 x64 desktop companion that visualizes ChatGPT and Codex desktop activity. Independent project, unaffiliated with OpenAI. Private release candidate. The settings panel is in Chinese.
+A native Windows 11 x64 desktop companion that visualizes ChatGPT and Codex desktop activity. Independent project, unaffiliated with OpenAI. The settings panel is in Chinese.
 
 **Only the ChatGPT and Codex desktop apps on Windows 11 x64 are supported. Web clients and macOS are currently unsupported.**
 
 [Report a device issue or suggest a feature](https://github.com/PaSso197/DragonPet-Feedback/issues/new/choose) · [Browse reports](https://github.com/PaSso197/DragonPet-Feedback/issues)
 
 Press Ctrl+Shift+F6 and choose 关于 (About). Confirm to open GitHub in your browser. Reports are public. Remove chats, accounts and local paths before posting.
+
+[Download v1.0.0](https://github.com/PaSso197/DragonPet/releases/tag/v1.0.0) · Choose DragonPet-1.0.0-Win64.zip for the application. Source archives do not include the executable.
 
 ## Try it
 
