@@ -87,12 +87,13 @@ static blink::Controller eyelids;
 static bool animate=true,ticking=false,showcase=false;
 static motion::Clock clock06;
 static dragon::Mixer mixer;
+static dragon::Inertia inertia;
 static dragon::Action live=dragon::Idle;
 static const BYTE* atlas=nullptr;
 static double start=0,lastStep=0;
 static Tick idleAt=0;
 void toggleDemo(){
-    showcase=!showcase;start=clock06.seconds;dirty=true;check();
+    inertia.reset();showcase=!showcase;start=clock06.seconds;dirty=true;check();
     std::cout<<"[PET] demo "<<(showcase?"ON":"OFF")<<"\n";
 }
 static void timerForMotion(bool on){
@@ -107,7 +108,7 @@ void testBlink(){
     std::cout<<"[PET] blink test\n";
 }
 void toggleMotion(){
-    animate=!animate;eyelids.enter(pose);
+    inertia.reset();animate=!animate;eyelids.enter(pose);
     if(!animate){timerForMotion(false);}
     dirty=true;check();
     std::cout<<"[PET] motion "<<(animate?"ON":"OFF")<<"\n";
@@ -133,7 +134,8 @@ static bool paint(){
         double t=clock06.seconds;
         auto next=showcase?dragon::demo(t-start):live;
         if(!showcase && idleAt && GetTickCount64()-idleAt>=120000 && live==dragon::Idle)next=dragon::Sleep;
-        mixer.step(next,animate?t-lastStep:1.0);lastStep=t;
+        double dt=t-lastStep;
+        mixer.step(next,animate?dt:1.0);lastStep=t;
         double eye=animate && blink::allowed(pose)?eyelids.eyes().left:1.;
         if(showcase){
             double phase=std::fmod(t-start,16.);
@@ -141,7 +143,7 @@ static bool paint(){
             for(double at:{1.1,4.8,8.9,11.45})if(phase>=at)eye=blink::openness(unsigned((phase-at)*1000));
         }
         dragon::Canvas canvas{static_cast<BYTE*>(pixels),atlas,w,h};
-        canvas.render(mixer,showcase?t-start:t,eye);
+        canvas.render(mixer,showcase?t-start:t,eye,animate?&inertia:nullptr,dt,physicsOn);
         ok=true;
         if(edit){
             Bitmap target(w,h,4*w,PixelFormat32bppPARGB,static_cast<BYTE*>(pixels));
@@ -175,6 +177,7 @@ void check(){
     if(!petWnd) return;
     bool shown=IsWindowVisible(petWnd)!=FALSE;
     if(full()){
+        inertia.reset();
         if(panel)ShowWindow(panel,SW_HIDE);
         timerForMotion(false);
         if(shown){stopDrag();ShowWindow(petWnd,SW_HIDE);std::cout<<"[PET] fullscreen hide\n";}
@@ -283,7 +286,7 @@ static bool initialize(){
 bool open(){
     if(initialize()){logPet(L"Overlay ready (embedded BGRA available)");return true;}
     std::wstring msg=L"桌宠窗口启动失败\n\n"+failure+L"\n\n请保留这条错误信息。";
-    MessageBoxW(nullptr,msg.c_str(),L"DragonPet 1.0 Beta 3",MB_OK|MB_ICONERROR);
+    MessageBoxW(nullptr,msg.c_str(),L"DragonPet 1.0 Beta 4",MB_OK|MB_ICONERROR);
     return false;
 }
 void editMode(){if(!edit)toggle();}

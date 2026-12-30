@@ -1,5 +1,6 @@
 #pragma once
 #include "Atlas.h"
+#include "Inertia.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -101,22 +102,24 @@ struct Canvas {
             }
         }
     }
-    void render(const Mixer& mix,double t,double open){
+    void render(const Mixer& mix,double t,double open,Inertia* physics=nullptr,double dt=0,bool enabled=true){
         std::memset(dst,0,width*height*4);
         auto w=mix.w;double s=w[Sleep],k=w[Work],q=w[Think],f=w[Done],r=w[Ready];
         double zoom=std::min(width/1470.,height/1240.);
         Bone root{zoom,0,0,zoom,(width-1460*zoom)/2,height-1203*zoom};
         double breath=(.5-.5*cos(t*1.84))*(14-6*s),beat=sin(t*17);
         Bone body=root.child(670,1170,0,0,0,1,1+breath/405);
-        Bone head=root.child(670,755,-32*q+12*s,60*s+25*k-20*r-26*f-breath+4*beat*k,
-             1.5*sin(t*1.35)-6*q+4*s+2*r+2*f);
-        draw(1,root.child(1050,1080,0,0,2+4*sin(t*1.56)));
-        draw(2,root.child(670,1170,0,0,0,1,1+breath/1000));
-        double flap=(7-5*s)*sin(t*3.1)+5*f-8*s;
-        draw(3,body.child(477,927,0,0,flap));
-        draw(4,body.child(863,927,0,0,-flap));
+        Drive d{1.5*sin(t*1.35)-6*q+4*s+2*r+2*f,60*s+25*k-20*r-26*f-breath+4*beat*k,
+                4*sin(2.7*t),3*sin(t*2-.5),3*sin(t*2-.5+1),
+                (7-5*s)*sin(t*3.1)+5*f-8*s,5*sin(t*2.5),2+4*sin(t*1.56)};
+        Offset a=physics?physics->step(d,dt,enabled):Offset{};
+        Bone head=root.child(670,755,-32*q+12*s,d.drop,d.tilt);
+        draw(1,root.child(1050,1080,0,0,d.tail+a.tail));
+        draw(2,root.child(670,1170,a.rearX,0,0,1,1+breath/1000));
+        draw(3,body.child(477,927,0,0,d.flap+a.wingL));
+        draw(4,body.child(863,927,0,0,-d.flap+a.wingR));
         draw(5,body);
-        for(int i=0;i<2;i++)draw(6+i,head.child(420+i*500,670,0,0,3*sin(t*2-.5+i)));
+        for(int i=0;i<2;i++)draw(6+i,head.child(420+i*500,670,0,0,i?d.right+a.curlR:d.left+a.curlL));
         draw(9,root);if(q<=.47)draw(8,root.child(490,1174,30*q,0,5*q,1,1+.51*q));
         for(int i=12;i<=15;i++)draw(i,head);
         double eye=(1-s)*open*(1-.18*q-.11*k+.06*r);
@@ -128,8 +131,8 @@ struct Canvas {
             draw(18+i,head.child(x,520,0,-20*r-12*f+14*s+12*k+(i?18:-20)*q,(i?-1:1)*(10*k-8*s)+11*q));
         }
         draw(s>.5?35:q+k>.48?34:r+f>.5?33:32,head);
-        draw(20,head);draw(21,head.child(670,197,0,0,4*sin(2.7*t)));
-        draw(22,head.child(961,489,0,0,5*sin(t*2.5)));draw(23,head);
+        draw(20,head);draw(21,head.child(670,197,0,0,d.tuft+a.tuft));
+        draw(22,head.child(961,489,0,0,d.pendant+a.pendant));draw(23,head);
 
         // Route the wrist through one point; switch hand drawings only at the joint.
         draw(24,root.child(670,1178,0,173*(1-k)),k);
