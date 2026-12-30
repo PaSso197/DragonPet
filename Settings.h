@@ -6,6 +6,8 @@ bool linked();
 bool toggleLink();
 bool physics();
 bool savePhysics(bool on);
+int zoomPercent();
+bool saveZoom(int value);
 int rate();
 bool saveRate(int fps);
 int watch();

@@ -199,10 +199,16 @@ static void place(HMONITOR m,int x,int y){
     if(!dirty) SetWindowPos(petWnd,nullptr,box.l,box.t,0,0,SWP_NOZORDER|SWP_NOSIZE|SWP_NOACTIVATE);
     check();locatePanel();
 }
-void reset(){stopDrag();home=true;percent=layout::defaultZoom;place(primary(),0,0);}
+static void persistZoom(){
+    if(!settings::saveZoom(percent))
+        MessageBoxW(panel,L"本次缩放已生效，但无法保存。",L"DragonPet",MB_ICONWARNING);
+}
+void reset(){stopDrag();home=true;percent=layout::defaultZoom;persistZoom();place(primary(),0,0);}
 static void scale(int steps){
     stopDrag();
-    percent=layout::zoom(percent+steps*10);
+    int next=layout::zoom(percent+steps*10);
+    if(next==percent)return;
+    percent=next;persistZoom();
     auto b=layout::place(bounds(info(screen).rcWork),dpi(screen),percent,0,0,false);
     place(screen,box.l+(width()-(b.r-b.l))/2,box.b-(b.b-b.t));
 }
@@ -224,6 +230,13 @@ void setPose(Pose p,bool coding){
     pose=p;live=next;dirty=true;check();
 }
 static LRESULT CALLBACK proc(HWND hwnd,UINT msg,WPARAM a,LPARAM b){
+    // Explorer broadcasts to top-level windows, not the message-only sink.
+    static const UINT shellReady=RegisterWindowMessageW(L"TaskbarCreated");
+    if(shellReady && msg==shellReady){
+        if(HWND sink=FindWindowExW(HWND_MESSAGE,nullptr,channel,nullptr))
+            PostMessageW(sink,WM_APP+104,0,0);
+        return 0;
+    }
     if(msg==WM_MOUSEACTIVATE) return MA_NOACTIVATE;
     if(msg==WM_NCHITTEST && !edit) return HTTRANSPARENT;
     if(!petWnd) return DefWindowProcW(hwnd,msg,a,b);
@@ -251,7 +264,13 @@ static LRESULT CALLBACK proc(HWND hwnd,UINT msg,WPARAM a,LPARAM b){
     case WM_DPICHANGED: case WM_DISPLAYCHANGE: case WM_SETTINGCHANGE:
         PostMessageW(hwnd,WM_APP+70,0,0);return 0;
     case WM_APP+70:
-        if(!drag) place(home?primary():MonitorFromWindow(hwnd,MONITOR_DEFAULTTONEAREST),box.l,box.t);
+        if(!drag){
+            HMONITOR next=home?primary():MonitorFromWindow(hwnd,MONITOR_DEFAULTTONEAREST);
+            MONITORINFO old{};old.cbSize=sizeof(old);
+            if(!GetMonitorInfoW(screen,&old)){home=true;next=primary();}
+            dirty=true;
+            place(next,box.l,box.t);
+        }
         return 0;
     }
     return DefWindowProcW(hwnd,msg,a,b);
@@ -276,7 +295,8 @@ static bool initialize(){
     panel=CreateWindowExW(WS_EX_TOOLWINDOW|WS_EX_TOPMOST|WS_EX_NOACTIVATE,wc.lpszClassName,L"DragonPet Settings",WS_POPUP,0,0,0,0,petWnd,nullptr,wc.hInstance,nullptr);
     if(!panel)return fail(L"Settings panel",GetLastError());
     if(!SetTimer(petWnd,1,600,nullptr))return fail(L"SetTimer",GetLastError());
-    reset();
+    percent=settings::zoomPercent();
+    place(primary(),0,0);
     if(dirty && !full()){
         if(failure.empty())fail(L"Initial monitor work area",ERROR_INVALID_DATA);
         return false;
@@ -286,7 +306,7 @@ static bool initialize(){
 bool open(){
     if(initialize()){logPet(L"Overlay ready (embedded BGRA available)");return true;}
     std::wstring msg=L"桌宠窗口启动失败\n\n"+failure+L"\n\n请保留这条错误信息。";
-    MessageBoxW(nullptr,msg.c_str(),L"DragonPet 1.0 Beta 5",MB_OK|MB_ICONERROR);
+    MessageBoxW(nullptr,msg.c_str(),L"DragonPet 1.0 RC1",MB_OK|MB_ICONERROR);
     return false;
 }
 void editMode(){if(!edit)toggle();}

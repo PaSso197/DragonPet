@@ -14,7 +14,16 @@ struct Tracker {
     void update(Packet p, Tick now) {
         auto it = turns.find(p.key);
         if (it != turns.end() && it->second.event != Event::Start) return;
-        if (turns.size() >= 256 && it == turns.end()) return;
+        if (turns.size() >= 256 && it == turns.end()) {
+            // Reuse the oldest finished/expired slot before dropping a new turn.
+            auto victim=turns.end();
+            for(auto i=turns.begin();i!=turns.end();++i){
+                if(i->second.event==Event::Start && now-i->second.time<expiry)continue;
+                if(victim==turns.end() || i->second.time<victim->second.time)victim=i;
+            }
+            if(victim==turns.end())return;
+            turns.erase(victim);
+        }
         turns[p.key] = {p.event,now};
     }
     unsigned active(Tick now) {

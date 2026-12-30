@@ -1,5 +1,6 @@
 #define NOMINMAX
 #include "Settings.h"
+#include "Layout.h"
 #include "Monitor.h"
 #include "Follow.h"
 #include <tlhelp32.h>
@@ -29,6 +30,16 @@ bool physics(){
 bool savePhysics(bool on){
     DWORD v=on?1:0;
     return RegSetKeyValueW(HKEY_CURRENT_USER,prefs,L"Inertia",REG_DWORD,&v,sizeof v)==0;
+}
+int zoomPercent(){
+    DWORD v=0,n=sizeof v;
+    if(RegGetValueW(HKEY_CURRENT_USER,prefs,L"Zoom",RRF_RT_REG_DWORD,nullptr,&v,&n)!=0)
+        return layout::defaultZoom;
+    return layout::savedZoom(v);
+}
+bool saveZoom(int percent){
+    DWORD v=layout::savedZoom(percent);
+    return RegSetKeyValueW(HKEY_CURRENT_USER,prefs,L"Zoom",REG_DWORD,&v,sizeof v)==0;
 }
 int rate(){
     DWORD v=0,n=sizeof v;

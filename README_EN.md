@@ -1,0 +1,17 @@
+# DragonPet 1.0.0 RC1
+
+A native Windows 11 x64 desktop companion that visualizes ChatGPT and Codex desktop activity. Independent project, unaffiliated with OpenAI. Private release candidate. The settings panel is in Chinese.
+
+## Try it
+
+Disable client linking in the old version and quit it first. Extract the portable package to a stable short path, verify the checksum and launch DragonPet.exe as a normal user. This build is unsigned. No API key, separate textures or development tools are required.
+
+Use Ctrl+Shift+F3 to toggle the demo. Watch the spinner for ChatGPT, the keyboard for Codex and sleep after two idle minutes. Press Ctrl+Shift+F6 to drag or resize with the wheel. Click 完成 to restore click-through. Double-click the tray icon to edit, or right-click it for commands. Launching a second copy opens settings.
+
+Ctrl+Shift with F2 tests blinking, F4 pauses motion, F5 resets size and position, F8 pins the active supported client until restart and F9 quits. Zoom, frame rate and inertia persist. 恢复默认 resets preferences and disables linking after confirmation.
+
+UI Automation checks local Chinese and English button labels. Browser tabs are unsupported. Client updates or background windows can delay or prevent detection. Return to the client to refresh. No account sign-in is required by DragonPet itself.
+
+Optional linking installs a per-user login entry. A watcher waits for client processes and exits after linking is disabled. Disable linking before moving, upgrading or deleting the app. Check PRIVACY.md for local settings. For a source build use Visual Studio 2022, Desktop development with C++, v143 and the Windows SDK, Release x64. See TESTING.md for checks.
+
+Original code is GPL-3.0-only, without warranty. Artwork is separately reserved. See LICENSE, ARTWORK.md and Notices.txt.

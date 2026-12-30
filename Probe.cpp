@@ -273,6 +273,7 @@ void worker(HWND sink) {
     }
     CoUninitialize();
 }
+static bool automationFailed=false;
 void report(bool force=false) {
     Tick now=GetTickCount64();
     unsigned count=tracker.active(now);
@@ -282,6 +283,7 @@ void report(bool force=false) {
     const char* why=s.view==View::Stale?"STALE":s.view==View::None?"NO_WINDOW":
         skip?"PAUSED":reasonFor(s.buttons,s.candidates,s.failed,s.ui);
     Pose pose=pet.display(now,s.view,s.ui,count);
+    overlay::connectionStatus(connection(s.view,s.mode,s.ui,automationFailed || s.failed,count));
     overlay::setPose(pose,count>0 || pet.mode==Signal::Codex);
     std::string line=std::string(views[static_cast<int>(s.view)])+" pid="+std::to_string(s.pid)
         +" mode="+label(s.mode)+" path="+(skip?"SKIP":s.fast?"CACHE":"FULL")
@@ -296,6 +298,9 @@ void report(bool force=false) {
 LRESULT CALLBACK receiver(HWND w,UINT m,WPARAM a,LPARAM b) {
     if(m==settings::closeLinked){if(settings::linked())PostQuitMessage(0);return 0;}
     if(m==settings::editRequested){overlay::editMode();return 0;}
+    if(m==WM_APP+104 || (m==WM_TIMER && a==23)){
+        ensureTray(w);return 0;
+    }
     if(m==trayEvent){
         if(b==WM_LBUTTONDBLCLK)overlay::toggle();
         if(b==WM_RBUTTONUP)trayMenu(w);
@@ -317,7 +322,12 @@ LRESULT CALLBACK receiver(HWND w,UINT m,WPARAM a,LPARAM b) {
         if (!last.point.empty()) std::cout<<stamp()<<"[POINT] "<<last.point<<'\n';
         report(true); return 0;
     }
-    if (m==WM_APP+22) { std::cout<<"UIA initialization failed\n"; return 0; }
+    if(m==WM_APP+22){
+        automationFailed=true;
+        report();
+        MessageBoxW(nullptr,L"Windows UI 自动化初始化失败，无法识别客户端。请重启桌宠，仍可使用演示模式。",L"DragonPet",MB_ICONWARNING);
+        return 0;
+    }
     if (m==WM_TIMER) {
         static Tick beat=0;
         Tick now=GetTickCount64();
@@ -333,6 +343,7 @@ LRESULT CALLBACK receiver(HWND w,UINT m,WPARAM a,LPARAM b) {
         if (a==6) overlay::toggleMotion();
         if (a==4) overlay::toggle();
         if (a==5) overlay::reset();
+#ifdef _DEBUG
         if (a==3) {
             Request r; r.window=GetForegroundWindow();
             if (!r.window || r.window!=currentWindow.load() || !GetPhysicalCursorPos(&r.point)) {
@@ -341,10 +352,13 @@ LRESULT CALLBACK receiver(HWND w,UINT m,WPARAM a,LPARAM b) {
             { std::lock_guard<std::mutex> lock(pointLock); request=r; }
             SetEvent(sampleEvent);
         }
+#endif
         if (a==2) PostQuitMessage(0);
         if (a==1) {
             HWND front=GetForegroundWindow();
-            if (front && front!=GetConsoleWindow()) {
+            Choice candidate;
+            if(front)chooseWindow(front,reinterpret_cast<LPARAM>(&candidate));
+            if (candidate.w==front && front) {
                 pinnedPid=pidOf(front); pinned=front; wakeScanner();
                 std::cout<<"Pinned foreground window. Restart to reset.\n";
             }
@@ -352,6 +366,11 @@ LRESULT CALLBACK receiver(HWND w,UINT m,WPARAM a,LPARAM b) {
         return 0;
     }
     return DefWindowProcW(w,m,a,b);
+}
+static int startupError(const wchar_t* step,int result,DWORD code=GetLastError()){
+    auto msg=std::wstring(L"启动失败 · ")+step+L"\nWindows 错误码 "+std::to_wstring(code);
+    MessageBoxW(nullptr,msg.c_str(),L"DragonPet 1.0 RC1",MB_ICONERROR);
+    return result;
 }
 int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR args,int) {
     if(!wcscmp(args,L"--watch"))return settings::watch();
@@ -364,25 +383,37 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR args,int) {
     HWND existing=FindWindowExW(HWND_MESSAGE,nullptr,channel,nullptr);
     if(existing){if(!automatic)PostMessageW(existing,settings::editRequested,0,0);return 0;}
     HANDLE single=CreateMutexW(nullptr,FALSE,L"Local\\DragonPet.Single.10");
-    if(!single||GetLastError()==ERROR_ALREADY_EXISTS)return 0;
+    if(!single)return startupError(L"创建单实例锁",2);
+    if(GetLastError()==ERROR_ALREADY_EXISTS){
+        if(!automatic)MessageBoxW(nullptr,L"已有实例正在启动或退出，请稍后重试。",L"DragonPet",MB_ICONINFORMATION);
+        return 0;
+    }
     if(settings::linked()&&!settings::ensureWatch())MessageBoxW(nullptr,L"联动监听未启动，请检查程序路径。",L"DragonPet",MB_ICONWARNING);
     WNDCLASSW wc{}; wc.hInstance=GetModuleHandleW(nullptr); wc.lpfnWndProc=receiver; wc.lpszClassName=channel;
-    if (!RegisterClassW(&wc)) return 3;
+    if (!RegisterClassW(&wc)) return startupError(L"注册消息窗口",3);
     HWND sink=CreateWindowExW(0,channel,L"",0,0,0,0,0,HWND_MESSAGE,nullptr,wc.hInstance,nullptr);
+    if(!sink)return startupError(L"创建消息窗口",4);
     quitEvent=CreateEventW(nullptr,TRUE,FALSE,nullptr);
+    if(!quitEvent)return startupError(L"创建退出事件",4);
     sampleEvent=CreateEventW(nullptr,FALSE,FALSE,nullptr);
-    if (!sampleEvent || !sink || !quitEvent || !SetTimer(sink,1,2000,nullptr)) return 4;
+    if (!sampleEvent || !SetTimer(sink,1,2000,nullptr))return startupError(L"初始化采样",4);
     UINT mods=MOD_CONTROL|MOD_SHIFT|MOD_NOREPEAT;
-    bool pinKey=RegisterHotKey(sink,1,mods,VK_F8)!=FALSE;
-    if (!RegisterHotKey(sink,2,mods,VK_F9) || !pinKey)
-        std::cerr<<"Hotkey conflict: close old probe.\n";
-    if (!RegisterHotKey(sink,3,mods,VK_F7)) std::cerr<<"F7 shortcut unavailable\n";
-    if (!overlay::open()) { std::cerr<<"Overlay failed. See [PET] details.\n"; overlay::close(); return 5; }
-    if (!RegisterHotKey(sink,4,mods,VK_F6)) std::cerr<<"Ctrl+Shift+F6 unavailable.\n";
-    if (!RegisterHotKey(sink,5,mods,VK_F5)) std::cerr<<"Ctrl+Shift+F5 unavailable.\n";
-    if (!RegisterHotKey(sink,6,mods,VK_F4)) std::cerr<<"Ctrl+Shift+F4 unavailable.\n";
-    if (!RegisterHotKey(sink,7,mods,VK_F3)) std::cerr<<"Ctrl+Shift+F3 unavailable.\n";
-    if (!RegisterHotKey(sink,8,mods,VK_F2)) std::cerr<<"Ctrl+Shift+F2 unavailable.\n";
+    if (!overlay::open()) { overlay::close(); return 5; }
+    constexpr UINT keys[]={VK_F8,VK_F9,VK_F7,VK_F6,VK_F5,VK_F4,VK_F3,VK_F2};
+    std::wstring unavailable;
+    for(int i=0;i<8;i++){
+#ifndef _DEBUG
+        if(keys[i]==VK_F7)continue;
+#endif
+        if(!RegisterHotKey(sink,i+1,mods,keys[i]))
+            unavailable+=L" F"+std::to_wstring(keys[i]-VK_F1+1);
+    }
+    ensureTray(sink);
+    if(!unavailable.empty()){
+        auto msg=L"无法注册 Ctrl+Shift 组合键："+unavailable+
+            L"。可能已被其他程序占用。\n仍可右键托盘图标操作，或再运行一次打开设置。";
+        MessageBoxW(nullptr,msg.c_str(),L"DragonPet · 快捷键不可用",MB_ICONWARNING);
+    }
     auto listen=[](DWORD first,DWORD end) {
         return SetWinEventHook(first,end,nullptr,windowChanged,0,0,WINEVENT_OUTOFCONTEXT|WINEVENT_SKIPOWNPROCESS);
     };
@@ -390,8 +421,12 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR args,int) {
         listen(EVENT_SYSTEM_MINIMIZESTART,EVENT_SYSTEM_MINIMIZEEND),
         listen(EVENT_OBJECT_SHOW,EVENT_OBJECT_HIDE)};
     for (auto listener:listeners) if (!listener) std::cerr<<"Window event unavailable; periodic fallback active.\n";
-    std::thread scan(worker,sink);
-    tray(sink,true);
+    std::thread scan;
+    try {scan=std::thread(worker,sink);}
+    catch(const std::system_error& e){
+        tray(sink,false);overlay::close();
+        return startupError(L"创建采样线程",6,e.code().value());
+    }
     overlay::runLoop();
     tray(sink,false);
     for (auto listener:listeners) if (listener) UnhookWinEvent(listener);

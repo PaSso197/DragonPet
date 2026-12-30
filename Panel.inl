@@ -2,13 +2,29 @@
 static HWND panel=nullptr;
 static int unitDpi=96, fps=settings::rate(),actual=0;
 static bool linked=false,physicsOn=settings::physics();
+static LinkState linkStatus=LinkState::Waiting;
+void connectionStatus(LinkState status){
+    if(linkStatus==status)return;
+    linkStatus=status;
+    if(edit && panel)InvalidateRect(panel,nullptr,FALSE);
+}
+static const wchar_t* statusLabel(){
+    switch(linkStatus){
+    case LinkState::Chat:return L"ChatGPT 已连接";
+    case LinkState::Code:return L"Codex 已连接";
+    case LinkState::Error:return L"识别异常 · 检查客户端";
+    case LinkState::Sync:return L"等待窗口同步";
+    case LinkState::Hook:return L"Codex 任务信号";
+    default:return L"等待客户端";
+    }
+}
 static int px(int n){return MulDiv(n,unitDpi,96);}
 static void locatePanel(){
     if(!panel)return;
     if(!edit||!IsWindowVisible(petWnd)){ShowWindow(panel,SW_HIDE);return;}
     auto work=info(screen).rcWork;
     unitDpi=dpi(screen);
-    int w=px(252),h=px(173),x=(box.l+box.r-w)/2,y=box.t-h-px(5);
+    int w=px(252),h=px(239),x=(box.l+box.r-w)/2,y=box.t-h-px(5);
     if(y<work.top)y=box.b+px(5);
     x=std::clamp(x,int(work.left),std::max(int(work.left),int(work.right)-w));
     y=std::clamp(y,int(work.top),std::max(int(work.top),int(work.bottom)-h));
@@ -30,13 +46,16 @@ static LRESULT CALLBACK panelProc(HWND h,UINT m,WPARAM a,LPARAM b){
             SetTextColor(dc,style==1?RGB(39,31,59):RGB(245,240,255));
             DrawTextW(dc,str,-1,&rc,DT_CENTER|DT_VCENTER|DT_SINGLELINE);
         };
-        cell(0,0,252,173,L"");
+        cell(0,0,252,239,L"");
         std::wstring label=L"DragonPet   /   "+std::to_wstring(actual)+L" FPS";
         cell(4,3,178,29,label.c_str());cell(187,4,55,27,L"完成",2);
         cell(8,38,151,27,L"随客户端启动和退出");cell(164,38,78,27,linked?L"已开启":L"已关闭",linked?1:2);
         cell(8,73,66,27,L"帧率");cell(78,73,78,27,L"30 FPS",fps==30?1:2);cell(164,73,78,27,L"60 FPS",fps==60?1:2);
         cell(8,108,151,27,L"惯性物理");cell(164,108,78,27,physicsOn?L"已开启":L"已关闭",physicsOn?1:2);
         cell(10,142,110,25,L"位置复位",2);cell(130,142,112,25,L"退出桌宠",2);
+        cell(10,174,110,25,L"恢复默认",2);cell(130,174,112,25,L"关于",2);
+        cell(8,205,162,27,statusLabel(),2);
+        cell(174,205,68,27,(std::to_wstring(percent)+L"%").c_str());
         SelectObject(dc,old);DeleteObject(font);EndPaint(h,&ps);return 0;
     }
     if(m==WM_LBUTTONDOWN){
@@ -53,8 +72,19 @@ static LRESULT CALLBACK panelProc(HWND h,UINT m,WPARAM a,LPARAM b){
             physicsOn=!physicsOn;
             if(!settings::savePhysics(physicsOn))MessageBoxW(h,L"本次已生效，无法保存设置。",L"DragonPet",MB_ICONWARNING);
         }else if(y>=142&&y<167){
-            if(x>=130)PostQuitMessage(0);
+            if(x>=130&&x<242)PostQuitMessage(0);
             else if(x>=10&&x<=120)reset();
+        }else if(y>=174&&y<199&&x>=130&&x<242){
+            MessageBoxW(h,L"DragonPet 1.0.0 RC1  ·  Windows x64\nPaSso197  /  独立开发，非 OpenAI 官方产品\n\n本地读取客户端按钮状态。后台状态可能延迟，切回客户端即可重新采样。\nCtrl+Shift+F3 演示，F6 设置，F9 退出（均需 Ctrl+Shift）。",L"关于 DragonPet",MB_OK|MB_ICONINFORMATION);
+        }else if(y>=174&&y<199&&x>=10&&x<120){
+            if(MessageBoxW(h,L"恢复 150% 缩放、主屏右下角、30 FPS 和惯性物理，并关闭本程序的客户端联动？",L"恢复默认设置",MB_OKCANCEL|MB_DEFBUTTON2)!=IDOK)return 0;
+            fps=30;physicsOn=true;
+            bool ok=settings::saveRate(fps);
+            if(!settings::savePhysics(true))ok=false;
+            if(settings::linked()&&!settings::toggleLink())ok=false;
+            linked=settings::linked();
+            reset();
+            if(!ok)MessageBoxW(h,L"部分设置未能保存，请检查联动状态和用户权限。",L"DragonPet",MB_ICONWARNING);
         }
         InvalidateRect(h,nullptr,FALSE);return 0;
     }

@@ -20,6 +20,18 @@ inline bool readable(View v) {
 inline unsigned delayMs(View v) {
     return v==View::Foreground ? 1200u : v==View::Background ? 4000u : 6000u;
 }
+enum class LinkState { Waiting, Chat, Code, Sync, Error, Hook };
+inline LinkState connection(View view,Signal mode,PetState ui,bool failed,unsigned active){
+    if(active)return LinkState::Hook;
+    if(failed)return LinkState::Error;
+    if(view==View::None)return LinkState::Waiting;
+    if(view==View::Hidden || view==View::Minimized || view==View::Stale ||
+       (view==View::Background && mode!=Signal::Codex))return LinkState::Sync;
+    if(ui==PetState::Unknown)return LinkState::Error;
+    if(mode==Signal::ChatGPT)return LinkState::Chat;
+    if(mode==Signal::Codex)return LinkState::Code;
+    return LinkState::Error;
+}
 struct PetMachine {
     // 全部时间单位为毫秒。只在收到新样本时更新记忆。
     static constexpr Tick grace=3500, away=30000, finish=1600;

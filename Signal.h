@@ -1,11 +1,21 @@
 #pragma once
 #include <string_view>
+#include <initializer_list>
 
-// 只保存识别结果。下面的按钮名称是待验证的假设。
+// Match full accessible names only. Never search conversation text.
 enum class Signal { Unknown, ChatGPT, Codex, Send, Stop, Voice, Dictation };
 inline Signal classify(std::wstring_view name) {
-    if (name == L"开始语音") return Signal::Voice;
-    if (name == L"听写") return Signal::Dictation;
+    if (name == L"开始语音" || name == L"Start voice" || name == L"Start voice mode" || name == L"Start Voice Mode") return Signal::Voice;
+    if (name == L"听写" || name == L"Dictate" || name == L"Dictation") return Signal::Dictation;
+    for(auto prefix : {std::wstring_view(L"Switch mode, current mode: "),
+                       std::wstring_view(L"Switch mode, Current mode: "),
+                       std::wstring_view(L"Switch mode. Current mode: "),
+                       std::wstring_view(L"Switch modes, current mode: ")}){
+        if(name.substr(0,prefix.size())!=prefix)continue;
+        auto suffix=name.substr(prefix.size());
+        if(suffix==L"ChatGPT")return Signal::ChatGPT;
+        if(suffix==L"Codex")return Signal::Codex;
+    }
     if (name == L"ChatGPT" || name == L"切换模式，当前模式：ChatGPT") return Signal::ChatGPT;
     if (name == L"Codex" || name == L"切换模式，当前模式：Codex") return Signal::Codex;
     if (name == L"发送" || name == L"发送消息" || name == L"发送提示" ||

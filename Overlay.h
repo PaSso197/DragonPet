@@ -1,6 +1,7 @@
 #pragma once
 #include "PetMachine.h"
 namespace overlay {
+void connectionStatus(LinkState status);
 bool open();
 void close();
 void setPose(Pose p,bool coding);

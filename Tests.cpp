@@ -28,6 +28,13 @@ int main() {
     CHECK(mergeState(P::Unknown,0)==P::Unknown);
     CHECK(mergeState(P::Idle,1)==P::Busy);
     CHECK(mergeState(P::Unknown,2)==P::Busy);
+    Tracker full;
+    for(Tick i=0;i<256;i++)full.update({i,Event::Start,0},i);
+    full.update({300,Event::Start,0},300);
+    CHECK(full.active(300)==256 && !full.turns.count(300));
+    full.update({4,Event::Stop,0},301);
+    full.update({300,Event::Start,0},302);
+    CHECK(full.active(302)==256 && full.turns.count(300) && !full.turns.count(4));
     Tracker t;
     t.update({1,Event::Start,0},0);
     t.update({1,Event::Start,0},1);
@@ -53,6 +60,30 @@ int main() {
     using S=Signal;
     CHECK(classify(L"开始语音")==S::Voice);
     CHECK(classify(L"听写")==S::Dictation);
+    CHECK(classify(L"Switch mode, current mode: Codex")==S::Codex);
+    CHECK(classify(L"Switch mode. Current mode: ChatGPT")==S::ChatGPT);
+    CHECK(classify(L"Start voice mode")==S::Voice);
+    CHECK(classify(L"Dictate")==S::Dictation);
+    CHECK(classify(L"Switch mode, current mode: Codex tutorial")==S::Unknown);
+    CHECK(classify(L"Start voice test")==S::Unknown);
+    CHECK(connection(View::Foreground,S::ChatGPT,P::Ready,false,0)==LinkState::Chat);
+    CHECK(connection(View::Background,S::ChatGPT,P::Busy,false,0)==LinkState::Sync);
+    CHECK(connection(View::Background,S::Codex,P::Idle,false,0)==LinkState::Code);
+    CHECK(connection(View::Minimized,S::Codex,P::Idle,false,0)==LinkState::Sync);
+    CHECK(connection(View::Stale,S::Codex,P::Idle,false,0)==LinkState::Sync);
+    CHECK(connection(View::None,S::Unknown,P::Unknown,false,0)==LinkState::Waiting);
+    CHECK(connection(View::Foreground,S::Unknown,P::Busy,false,0)==LinkState::Error);
+    CHECK(connection(View::Foreground,S::ChatGPT,P::Unknown,false,0)==LinkState::Error);
+    CHECK(connection(View::None,S::Unknown,P::Unknown,true,0)==LinkState::Error);
+    CHECK(connection(View::None,S::Unknown,P::Unknown,false,1)==LinkState::Hook);
+    for(unsigned z:{0u,49u,51u,301u,0xffffffffu})CHECK(layout::savedZoom(z)==150);
+    for(unsigned z=50;z<=300;z+=10)CHECK(layout::savedZoom(z)==int(z));
+    for(int dpi:{96,120,144,168,192,240,288}){
+        auto monitor=layout::place({-3840,-2160,0,0},dpi,300,-9999,800,false);
+        CHECK(monitor.l>=-3840 && monitor.r<=0 && monitor.t>=-2160 && monitor.b<=0);
+        auto back=layout::place({0,0,1280,680},96,300,monitor.l,monitor.t,false);
+        CHECK(back.l>=0 && back.r<=1280 && back.t>=0 && back.b<=680);
+    }
     CHECK(classify(L"开始语音教程")==S::Unknown);
     Actions a;
     a.add(S::Dictation,true);
