@@ -30,7 +30,7 @@
   <ItemGroup><ClCompile Include="Probe.cpp" /><ClInclude Include="PetMachine.h" /><ClInclude Include="Signal.h" /><ClInclude Include="Monitor.h" /><ClInclude Include="Diagnostic.h" /><ClCompile Include="Bridge.cpp" /><None Include="Tests.cpp" /><None Include="FollowTests.cpp" /><None Include="README.md" /></ItemGroup>
   <ItemGroup>
     <ClCompile Include="Overlay.cpp" /><ClCompile Include="Settings.cpp" /><ClInclude Include="Settings.h" /><ClInclude Include="Follow.h" /><ClInclude Include="FrameLoop.inl" /><ClInclude Include="Panel.inl" /><ClInclude Include="Tray.inl" />
-    <ClInclude Include="Overlay.h" /><ClInclude Include="Motion.h" /><ClInclude Include="Blink.h" /><ClInclude Include="Mix.h" /><ClInclude Include="Inertia.h" /><None Include="InertiaTests.cpp" /><ClInclude Include="Atlas.h" /><None Include="atlas.bin" /><None Include="Preview.cpp" /><None Include="MixTests.cpp" /><None Include="Pack.cjs" />
+    <ClInclude Include="Overlay.h" /><ClInclude Include="Motion.h" /><ClInclude Include="Blink.h" /><ClInclude Include="Mix.h" /><ClInclude Include="Inertia.h" /><ClInclude Include="Tail.h" /><None Include="TailTests.cpp" /><None Include="InertiaTests.cpp" /><ClInclude Include="Atlas.h" /><None Include="atlas.bin" /><None Include="Preview.cpp" /><None Include="MixTests.cpp" /><None Include="Pack.cjs" />
     <ClInclude Include="Layout.h" />
     <ResourceCompile Include="PetArt.rc" />
   </ItemGroup>

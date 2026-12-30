@@ -7,7 +7,7 @@ namespace dragon {
 // spring and its moving target reaches the renderer. Units are degrees,
 // except rearX (model pixels). Tail stages drive one existing sprite.
 struct Offset {
-    double tuft=0, curlL=0, curlR=0, rearX=0, wingL=0, wingR=0, pendant=0, tail=0;
+    double tuft=0, curlL=0, curlR=0, rearX=0, wingL=0, wingR=0, pendant=0, tail=0, flex=0;
 };
 struct Drive {
     double tilt, drop, tuft, left, right, flap, pendant, tail;
@@ -60,7 +60,7 @@ public:
             return gain*std::clamp(delta,-limit,limit);
         };
         return {lag(0,6),lag(1,4),lag(2,4),lag(3,5),lag(4,3),lag(5,3),
-                lag(6,6),lag(9,3)};
+                lag(6,6),lag(9,3),gain};
     }
 };
 }

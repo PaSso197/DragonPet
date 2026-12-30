@@ -1,6 +1,7 @@
 #pragma once
 #include "Atlas.h"
 #include "Inertia.h"
+#include "Tail.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -53,6 +54,11 @@ struct Canvas {
         for(int y=firstRow;y<std::min(height,int(cy+ry+1));y++){
             double u=(l+.5-cx)*du-(y+.5-cy)*m.c*z.pw/(z.w*det)+.5*(z.pw-1);
             double v=(l+.5-cx)*dv+(y+.5-cy)*m.a*z.ph/(z.h*det)+.5*(z.ph-1);
+            span(z,src,alpha,y,l,r,u,v,du,dv);
+        }
+    }
+    void span(const Sprite& z,const PixelByte* src,double alpha,int y,int l,int r,
+              double u,double v,double du,double dv){
             PixelByte* out=dst+4*(y*width+l);
             for(int x=l;x<r;x++,out+=4,u+=du,v+=dv){
                 if(u<=-1||v<=-1||u>=z.pw||v>=z.ph)continue;
@@ -100,6 +106,40 @@ struct Canvas {
                 for(int k=0;k<3;k++)out[k]=PixelByte(std::min(255,int(p[k]*alpha/65536+.5)+(out[k]*(255-a)+127)/255));
                 out[3]=PixelByte(a+(out[3]*(255-a)+127)/255);
             }
+    }
+    // Triangle scan conversion. Shared edges use the same low-to-high
+    // ordering and half-open intervals so adjacent bones never double blend.
+    void tailTriangle(Tail::Vertex a,Tail::Vertex b,Tail::Vertex c){
+        if(a.y>b.y)std::swap(a,b);
+        if(b.y>c.y)std::swap(b,c);
+        if(a.y>b.y)std::swap(a,b);
+        auto first=[](double v){return int(std::ceil(v-.5));};
+        auto edge=[](Tail::Vertex p,Tail::Vertex q,double y){
+            double f=(y-p.y)/(q.y-p.y);
+            return Tail::Vertex{p.x+f*(q.x-p.x),y,p.u+f*(q.u-p.u),p.v+f*(q.v-p.v)};
+        };
+        for(int y=std::max(0,first(a.y));y<std::min(height,first(c.y));++y){
+            double py=y+.5;
+            auto p=edge(a,c,py),q=py<b.y?edge(a,b,py):edge(b,c,py);
+            if(p.x>q.x)std::swap(p,q);
+            int l=std::max(0,first(p.x)),r=std::min(width,first(q.x));
+            if(l>=r)continue;
+            double du=(q.u-p.u)/(q.x-p.x),dv=(q.v-p.v)/(q.x-p.x);
+            span(art[1],atlas+art[1].offset,1,y,l,r,p.u+(l+.5-p.x)*du,p.v+(l+.5-p.x)*dv,du,dv);
+        }
+    }
+    void drawTail(Tail tail,Bone root){
+        auto z=art[1];
+        for(auto& row:tail.strip){
+            for(auto v:{&row.left,&row.right}){
+                v->x=root.x+root.a*v->x;v->y=root.y+root.d*v->y;
+                v->u=(v->u-z.x)*z.pw/z.w-.5;v->v=(v->v-z.y)*z.ph/z.h-.5;
+            }
+        }
+        for(int i=1;i<Tail::count;i++){
+            auto p=tail.strip[i-1],q=tail.strip[i];
+            tailTriangle(p.left,p.right,q.right);
+            tailTriangle(p.left,q.right,q.left);
         }
     }
     void render(const Mixer& mix,double t,double open,Inertia* physics=nullptr,double dt=0,bool enabled=true){
@@ -114,7 +154,8 @@ struct Canvas {
                 (7-5*s)*sin(t*3.1)+5*f-8*s,5*sin(t*2.5),2+4*sin(t*1.56)};
         Offset a=physics?physics->step(d,dt,enabled):Offset{};
         Bone head=root.child(670,755,-32*q+12*s,d.drop,d.tilt);
-        draw(1,root.child(1050,1080,0,0,d.tail+a.tail));
+        if(a.flex>0)drawTail(Tail(t,s,k,q,d.tail,a.tail,a.flex),root);
+        else draw(1,root.child(1050,1080,0,0,d.tail));
         draw(2,root.child(670,1170,a.rearX,0,0,1,1+breath/1000));
         draw(3,body.child(477,927,0,0,d.flap+a.wingL));
         draw(4,body.child(863,927,0,0,-d.flap+a.wingR));

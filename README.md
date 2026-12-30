@@ -1,4 +1,4 @@
-# DragonPet 1.0 Beta 4 · Windows 11 x64
+# DragonPet 1.0 Beta 5 · Windows 11 x64
 
 默认大小与复位大小均为初版的 150%，在 Windows 显示缩放 100% 下为 288 × 252 像素。Ctrl+Shift+F6 进入编辑，滚轮或加减按钮每次调整 10 个百分点，范围为初版的 50% 至 300%。Ctrl+Shift+F5 恢复默认大小并回到主屏任务栏上方。
 ## 使用
@@ -10,7 +10,7 @@
 ## 惯性物理
 Ctrl+Shift+F6 打开面板，在“惯性物理”一行切换。默认开启，选择保存到 HKCU\Software\DragonPet 的 Inertia 值。关闭时用约 0.18 秒淡出偏移，随后跳过弹簧计算。全屏隐藏和暂停会清空历史，恢复时从当前姿势开始。
 - 按 Ctrl+Shift+F3 播放演示，观察思考转打字、完成转睡眠时的发梢、翅膀和流苏。再用同一尺寸和帧率关闭物理对照。
-- Mix.h 先计算原始动作，再叠加 Inertia.h 的偏移。10 个节点驱动 8 个图层。尾巴用三级弹簧带动单张贴图，后发只平移，手掌和键盘保持原有轨迹。没有新增线程或贴图。
+- Mix.h 先计算原始动作，再叠加 Inertia.h 的偏移。10 个节点驱动 8 个图层。尾巴由三级弹簧叠加分段摆动，使用同一张贴图的 20 个三角形，后发只平移，手掌和键盘保持原有轨迹。没有新增线程或贴图。
 - InertiaTests.cpp 用 C++17 单独编译，在 atlas.bin 同目录运行。检查限幅、镜像、模拟长停顿、关闭还原和两种帧率对同一运动输入的响应。耗时只涵盖测试输入和物理更新。
 
 ## 客户端联动
@@ -30,3 +30,9 @@ Visual Studio 2022，v143，Windows SDK 和 C++ 桌面开发。打开 DragonPet.
 - Follow.h 保存客户端是否曾启动、连续缺席次数。Settings.cpp 管理当前用户设置、进程监听及启动。Tray.inl 提供托盘操作。Probe.cpp 是窗口消息与采样入口。
 - Tests.cpp、MixTests.cpp、FollowTests.cpp 分别用 C++17 构建为独立测试，不参与主程序链接。MixTests 在本目录读取 atlas.bin。
 - 发布 EXE 采用 MinGW-w64 GCC 14.2 静态链接，MinGW 分支的可选 hook JSON 处理使用 nlohmann/json 3.11.3。许可证见 Notices.txt。Visual Studio 分支沿用 Windows SDK 的 WinRT JSON。构建命令见 build-mingw.sh。
+
+## Beta 5 柔性尾巴
+按 Ctrl+Shift+F3 看演示，观察打字、待机和睡觉时尾尖的变化。Ctrl+Shift+F6 面板里的惯性物理同时控制尾巴的柔性弯曲。关闭后恢复原来的整条摆动。翅膀保留 Beta 4 的动作。
+- Tail.h 中的 bind 定义尾巴的 11 个横截面。相邻截面的中心距离保持不变，摆动从根部传到末端。尾尖使用相同角度，保留箭头形状。sleep、work 和 think 为原有动画混合权重。
+- Mix.h 中 drawTail 先绘制最底层的尾巴。每两个截面共用一条边，使用原有的双线性采样和透明混合，无需临时图像。
+- TailTests.cpp 用 C++17 独立编译，在 atlas.bin 所在目录运行。检查骨段长度、三角形方向、尾尖范围和静止网格采样。
