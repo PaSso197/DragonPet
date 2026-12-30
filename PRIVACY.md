@@ -6,4 +6,6 @@
 - 本机当前用户的 HKCU\Software\DragonPet 保存 Zoom、FPS、Inertia。启用联动后，HKCU\Software\Microsoft\Windows\CurrentVersion\Run 的 DragonPet.Link 保存本程序路径和 --watch 参数。关闭联动会删除当前路径对应的启动项。恢复默认只重置偏好，不清除整个注册表键。
 - tools/Measure-DragonPet.ps1 是单独运行的可选性能记录工具，输出本机 CSV，不上传。提交日志或截图前请遮盖个人信息。
 
-Local processing only. Accessible button names may contain personal text. Optional hooks receive event JSON locally. No built-in telemetry or chat upload. Preferences and the optional login entry are stored under the current Windows user. Review any reports before sharing.
+- 在“关于”中确认后，程序仅通过系统默认浏览器打开[公开反馈页](https://github.com/PaSso197/DragonPet-Feedback/issues/new/choose)。链接不附带设备信息、日志或聊天内容。浏览及提交反馈由 GitHub 处理，提交内容公开可见。
+
+Local processing only. The optional feedback link opens GitHub in your browser without sending a diagnostic report. Issues are public. Accessible button names may contain personal text. Optional hooks receive event JSON locally. No built-in telemetry or chat upload. Preferences and the optional login entry are stored under the current Windows user. Review any reports before sharing.

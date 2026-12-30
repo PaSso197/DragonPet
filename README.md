@@ -4,6 +4,12 @@ Windows 11 x64 桌面上的白龙娘，用表情和动作显示 ChatGPT 与 Code
 
 [English](README_EN.md) · [隐私](PRIVACY.md) · [测试](TESTING.md) · [变更记录](CHANGELOG.md) · [贡献指南](CONTRIBUTING.md)
 
+**仅支持 Windows 11 x64 上的 ChatGPT 和 Codex 桌面客户端。暂不支持网页端和 macOS。**
+
+[提交设备问题或功能建议](https://github.com/PaSso197/DragonPet-Feedback/issues/new/choose) · [查看已有反馈](https://github.com/PaSso197/DragonPet-Feedback/issues)
+
+按 Ctrl+Shift+F6，选择“关于”，确认后会在默认浏览器打开公开反馈页。请注明版本、显示器数量、缩放比例和复现步骤。提交前请隐去聊天内容、账号和本地路径。
+
 ## 第一次使用
 
 1. 如安装过旧版，先关掉旧版的客户端联动，再退出。解压便携包到固定的短路径，双击 DragonPet.exe。程序未签名，运行前请核对来源和校验值，保留系统安全防护。
@@ -49,4 +55,4 @@ Probe.cpp 采样，PetMachine.h 管理状态，Mix.h 合成 39 张贴图，Inert
 
 ## 授权
 
-原创代码采用 [GPL-3.0-only](LICENSE)。[角色美术单独保留权利](ARTWORK.md)。第三方声明见 Notices.txt。随程序提供相应版本源码，软件按现状提供，不作担保。
+原创代码采用 [GPL-3.0-only](LICENSE)。[白龙娘形象与素材说明](ARTWORK.md)。第三方声明见 Notices.txt。随程序提供相应版本源码，软件按现状提供，不作担保。

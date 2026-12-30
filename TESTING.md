@@ -6,6 +6,10 @@ Linux 上以 MinGW-w64 构建 Windows x64 GUI 程序。C++17 原生测试覆盖 
 
 复现方法：在源码根目录分别编译运行 Tests.cpp、MixTests.cpp、InertiaTests.cpp、TailTests.cpp、FollowTests.cpp、LongRunTests.cpp。使用 C++17，保留断言，不定义 NDEBUG，工作目录需有 atlas.bin。Linux 可执行 bash tools/test.sh。
 
+## 多屏使用反馈
+
+维护者在日常多屏使用中暂未遇到问题。该记录只代表当前设备组合。不同缩放比例、主屏切换和热插拔仍需分别验证。
+
 ## 待 Windows 11 x64 实测
 
 1. 干净环境只解压便携包，以普通用户启动 DragonPet.exe，确认显示、托盘、编辑、演示及退出。记录 Windows 版本、显示缩放和程序版本。不要为了测试关闭防护。

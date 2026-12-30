@@ -2,6 +2,12 @@
 
 A native Windows 11 x64 desktop companion that visualizes ChatGPT and Codex desktop activity. Independent project, unaffiliated with OpenAI. Private release candidate. The settings panel is in Chinese.
 
+**Only the ChatGPT and Codex desktop apps on Windows 11 x64 are supported. Web clients and macOS are currently unsupported.**
+
+[Report a device issue or suggest a feature](https://github.com/PaSso197/DragonPet-Feedback/issues/new/choose) · [Browse reports](https://github.com/PaSso197/DragonPet-Feedback/issues)
+
+Press Ctrl+Shift+F6 and choose 关于 (About). Confirm to open GitHub in your browser. Reports are public. Remove chats, accounts and local paths before posting.
+
 ## Try it
 
 Disable client linking in the old version and quit it first. Extract the portable package to a stable short path, verify the checksum and launch DragonPet.exe as a normal user. This build is unsigned. No API key, separate textures or development tools are required.
@@ -14,4 +20,4 @@ UI Automation checks local Chinese and English button labels. Browser tabs are u
 
 Optional linking installs a per-user login entry. A watcher waits for client processes and exits after linking is disabled. Disable linking before moving, upgrading or deleting the app. Check PRIVACY.md for local settings. For a source build use Visual Studio 2022, Desktop development with C++, v143 and the Windows SDK, Release x64. See TESTING.md for checks.
 
-Original code is GPL-3.0-only, without warranty. Artwork is separately reserved. See LICENSE, ARTWORK.md and Notices.txt.
+Original code is GPL-3.0-only, without warranty. The project makes no exclusive claim to the fan character design. See LICENSE, ARTWORK.md and Notices.txt.

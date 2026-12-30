@@ -75,7 +75,12 @@ static LRESULT CALLBACK panelProc(HWND h,UINT m,WPARAM a,LPARAM b){
             if(x>=130&&x<242)PostQuitMessage(0);
             else if(x>=10&&x<=120)reset();
         }else if(y>=174&&y<199&&x>=130&&x<242){
-            MessageBoxW(h,L"DragonPet 1.0.0 RC1  ·  Windows x64\nPaSso197  /  独立开发，非 OpenAI 官方产品\n\n本地读取客户端按钮状态。后台状态可能延迟，切回客户端即可重新采样。\nCtrl+Shift+F3 演示，F6 设置，F9 退出（均需 Ctrl+Shift）。",L"关于 DragonPet",MB_OK|MB_ICONINFORMATION);
+            constexpr auto feedback=L"https://github.com/PaSso197/DragonPet-Feedback/issues/new/choose";
+            if(MessageBoxW(h,L"DragonPet 1.0.0 RC1 · 修订 2  /  PaSso197\n独立开发，非 OpenAI 官方产品。\n\n仅支持 Windows 11 x64 上的 ChatGPT 和 Codex 桌面客户端，暂不支持网页端和 macOS。后台状态可能延迟，请切回客户端同步。\n\n是否用浏览器打开 GitHub 反馈页？反馈公开可见，请隐去聊天和个人信息。程序不会自动提交数据。",L"关于 DragonPet · 问题反馈",MB_YESNO|MB_DEFBUTTON2|MB_ICONINFORMATION)==IDYES){
+                auto result=ShellExecuteW(h,L"open",feedback,nullptr,nullptr,SW_SHOWNORMAL);
+                if(reinterpret_cast<INT_PTR>(result)<=32)
+                    MessageBoxW(h,feedback,L"浏览器未打开，请手动访问",MB_OK|MB_ICONWARNING);
+            }
         }else if(y>=174&&y<199&&x>=10&&x<120){
             if(MessageBoxW(h,L"恢复 150% 缩放、主屏右下角、30 FPS 和惯性物理，并关闭本程序的客户端联动？",L"恢复默认设置",MB_OKCANCEL|MB_DEFBUTTON2)!=IDOK)return 0;
             fps=30;physicsOn=true;

@@ -1,6 +1,7 @@
 #define NOMINMAX
 #include <windows.h>
 #include <windowsx.h>
+#include <shellapi.h>
 #include <objidl.h>
 #include <shlwapi.h>
 #pragma comment(lib,"shlwapi.lib")
